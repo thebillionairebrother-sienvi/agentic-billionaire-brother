@@ -36,6 +36,27 @@ const nextConfig: NextConfig = {
     reactCompiler: true,
 
     /**
+     * Canonical apex redirects (defense-in-depth alongside Firebase App Hosting
+     * custom domain redirects so www hosts never serve duplicate content).
+     */
+    async redirects() {
+        return [
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: 'www.mybillionairebrother.com' }],
+                destination: 'https://mybillionairebrother.com/:path*',
+                permanent: true,
+            },
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: 'www.thebillionairebrother.com' }],
+                destination: 'https://thebillionairebrother.com/:path*',
+                permanent: true,
+            },
+        ];
+    },
+
+    /**
      * Security Headers
      * Applied to every response by Next.js at the edge/server level.
      */

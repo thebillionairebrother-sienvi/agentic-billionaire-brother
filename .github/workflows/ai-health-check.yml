@@ -1,0 +1,38 @@
+name: AI health check (Derek chat)
+
+# Probes Derek chat's Gemini API key and model every 6 hours so key expiry,
+# quota exhaustion, or model outages surface automatically in GitHub Actions
+# and Timer Wizard Lab without manual checking.
+#
+# Required repository settings (Settings → Secrets and variables → Actions):
+#   secret   CRON_SECRET  – same value as the app's CRON_SECRET env var
+#   variable APP_URL      – e.g. https://thebillionairebrother.com
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # every 6 hours at :17 UTC (00:17, 06:17, 12:17, 18:17 UTC)
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /api/cron/ai-health-check
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then
+            echo "ERROR: CRON_SECRET secret or APP_URL variable is not set."
+            exit 1
+          fi
+          status=$(curl -sS --max-time 35 -o response.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${APP_URL%/}/api/cron/ai-health-check")
+          cat response.json; echo
+          echo "HTTP status: $status"
+          test "$status" = "200"
+          python3 -c 'import json, sys; d = json.load(open("response.json")); sys.exit(0 if d.get("ok") is True else 1)'
