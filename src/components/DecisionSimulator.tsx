@@ -63,6 +63,8 @@ export default function DecisionSimulator() {
         {Object.entries(DECISIONS).map(([key, item]) => (
           <button
             key={key}
+            type="button"
+            aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
             className={`${styles.tabBtn} ${activeTab === key ? styles.tabBtnActive : ''}`}
           >

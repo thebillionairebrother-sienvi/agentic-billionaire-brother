@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     }
 
     const redirectUri = process.env.NEXT_PUBLIC_TWITTER_REDIRECT_URI
-        || `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.billionairebrother.com'}/api/social/twitter/callback`;
+        || `${process.env.NEXT_PUBLIC_APP_URL || 'https://thebillionairebrother.com'}/api/social/twitter/callback`;
 
     try {
         // Exchange code for tokens using user's own credentials

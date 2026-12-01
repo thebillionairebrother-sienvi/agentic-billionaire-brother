@@ -44,11 +44,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { message, chatHistory, contractId, conversationId } = await request.json() as {
+        const { message, chatHistory, contractId, conversationId, isRetry } = await request.json() as {
             message: string;
             chatHistory?: Array<{ role: string; content: string }>;
             contractId?: string;
             conversationId?: string;
+            isRetry?: boolean;
         };
 
         if (!message) {
@@ -61,6 +62,45 @@ export async function POST(request: Request) {
                 { error: `Message must be under ${MAX_MESSAGE_LENGTH} characters` },
                 { status: 400 }
             );
+        }
+
+        // ── Persist user message immediately so prompts survive AI/network failures ──
+        let userMessageCreatedAt = Date.now();
+        if (conversationId) {
+            let shouldInsertUserMessage = true;
+
+            if (isRetry) {
+                const { data: latestMsg } = await supabase
+                    .from('chat_messages')
+                    .select('role, content, created_at')
+                    .eq('conversation_id', conversationId)
+                    .order('created_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+                if (latestMsg && latestMsg.role === 'user' && latestMsg.content === message) {
+                    shouldInsertUserMessage = false;
+                    const parsedTime = Date.parse(latestMsg.created_at);
+                    if (!Number.isNaN(parsedTime)) {
+                        userMessageCreatedAt = parsedTime;
+                    }
+                }
+            }
+
+            if (shouldInsertUserMessage) {
+                const userIso = new Date(userMessageCreatedAt).toISOString();
+                await supabase.from('chat_messages').insert({
+                    conversation_id: conversationId,
+                    role: 'user',
+                    content: message,
+                    created_at: userIso,
+                });
+                await supabase
+                    .from('chat_conversations')
+                    .update({ updated_at: userIso })
+                    .eq('id', conversationId)
+                    .eq('user_id', user.id);
+            }
         }
 
         // Sanitize chat history: cap count and per-message length
@@ -274,25 +314,22 @@ REACTION RULES:
             isDegradeMode: ctx.isDegradeMode,
         });
 
-        // ── Persist messages to DB if conversationId provided ──
+        // ── Persist Derek's reply to DB if conversationId provided ──
         if (conversationId) {
-            const now = Date.now();
-            await supabase.from('chat_messages').insert([
-                {
-                    conversation_id: conversationId,
-                    role: 'user',
-                    content: message,
-                    created_at: new Date(now).toISOString(),
-                },
-                {
-                    conversation_id: conversationId,
-                    role: 'derek',
-                    content: responseText,
-                    reaction: parsed.reaction || null,
-                    task_updates: taskUpdates.length > 0 ? taskUpdates : null,
-                    created_at: new Date(now + 1000).toISOString(), // 1 second later to ensure strict ordering
-                }
-            ]);
+            const replyIso = new Date(Math.max(Date.now(), userMessageCreatedAt + 1000)).toISOString();
+            await supabase.from('chat_messages').insert({
+                conversation_id: conversationId,
+                role: 'derek',
+                content: responseText,
+                reaction: parsed.reaction || null,
+                task_updates: taskUpdates.length > 0 ? taskUpdates : null,
+                created_at: replyIso,
+            });
+            await supabase
+                .from('chat_conversations')
+                .update({ updated_at: replyIso })
+                .eq('id', conversationId)
+                .eq('user_id', user.id);
         }
 
         const gifUrl = await gifUrlPromise;

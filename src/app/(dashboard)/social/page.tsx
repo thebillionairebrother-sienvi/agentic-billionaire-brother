@@ -348,7 +348,7 @@ export default function SocialPage() {
                                 <li>Go to <a href="https://developer.twitter.com" target="_blank" rel="noopener noreferrer">developer.twitter.com</a> → create a project + app</li>
                                 <li>Under &quot;User authentication settings&quot; → enable OAuth 2.0</li>
                                 <li>Set permissions to <strong>Read and Write</strong></li>
-                                <li>Set callback URL: <code>https://www.billionairebrother.com/api/social/twitter/callback</code></li>
+                                <li>Set callback URL: <code>https://thebillionairebrother.com/api/social/twitter/callback</code></li>
                                 <li>Copy your Client ID and Client Secret here</li>
                             </ol>
                         </div>

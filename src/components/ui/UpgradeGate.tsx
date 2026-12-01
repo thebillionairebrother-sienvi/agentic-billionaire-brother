@@ -51,8 +51,8 @@ export function UpgradeGate({ feature, userTier, children, fallback }: UpgradeGa
                     {upgradePlan
                         ? upgradePlan.monthlyPrice
                             ? upgradePlan.label === 'Brother Plan'
-                                ? `Upgrade to the ${upgradePlan.label} ($39 first month, then $${upgradePlan.monthlyPrice}/mo) to unlock this.`
-                                : `Upgrade to the ${upgradePlan.label} at $${upgradePlan.monthlyPrice}/mo to unlock this.`
+                                ? `Upgrade to the ${upgradePlan.label} ($39 USD first month, then $${upgradePlan.monthlyPrice} USD/mo) to unlock this.`
+                                : `Upgrade to the ${upgradePlan.label} at $${upgradePlan.monthlyPrice} USD/mo to unlock this.`
                             : `The ${upgradePlan.label} is coming soon.`
                         : 'This feature requires an upgrade.'}
                 </p>

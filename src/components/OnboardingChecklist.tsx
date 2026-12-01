@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CheckCircle2, Circle, ChevronUp, Trophy } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import styles from './OnboardingChecklist.module.css';
 
 const DISMISSED_KEY = 'bb_checklist_dismissed';
 const POSITION_KEY = 'bb_checklist_pos';
+/** Full-height conversational routes where a floating bottom-right overlay obscures messages/composer */
+const HIDDEN_ROUTES = ['/chat', '/onboard'];
 
 interface DragPos { x: number; y: number; }
 
@@ -97,6 +100,11 @@ interface Props {
 }
 
 export function OnboardingChecklist({ userId }: Props) {
+    const pathname = usePathname();
+    const isHiddenRoute = HIDDEN_ROUTES.some(
+        (route) => pathname === route || pathname?.startsWith(`${route}/`)
+    );
+
     const [open, setOpen] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [steps, setSteps] = useState<ChecklistStep[]>([]);
@@ -109,9 +117,20 @@ export function OnboardingChecklist({ userId }: Props) {
     const dragOffset = useRef<DragPos>({ x: 0, y: 0 });
     const triggerRef = useRef<HTMLButtonElement>(null);
 
-    // Initialise position after mount (needs window)
+    // Initialise position after mount (needs window) and keep clamped on viewport resize
     useEffect(() => {
         setPos(loadPos());
+        const onResize = () => {
+            setPos((prev) => {
+                if (!prev) return loadPos();
+                return {
+                    x: clamp(prev.x, 16, Math.max(16, window.innerWidth - 180)),
+                    y: clamp(prev.y, 16, Math.max(16, window.innerHeight - 56)),
+                };
+            });
+        };
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
     }, []);
 
     // Save position whenever it changes (and we're not in the middle of dragging)
@@ -196,6 +215,8 @@ export function OnboardingChecklist({ userId }: Props) {
 
     // ── Data ──
     useEffect(() => {
+        if (isHiddenRoute || loaded) return;
+
         try {
             if (localStorage.getItem(DISMISSED_KEY) === 'true') setDismissed(true);
         } catch { /* ignore */ }
@@ -254,7 +275,7 @@ export function OnboardingChecklist({ userId }: Props) {
             })();
             if (!allDone && !wasDismissed) setOpen(true);
         });
-    }, [userId]);
+    }, [userId, isHiddenRoute, loaded]);
 
     const completedCount = steps.filter(s => s.complete).length;
     const totalCount = steps.length;
@@ -267,8 +288,8 @@ export function OnboardingChecklist({ userId }: Props) {
         try { localStorage.setItem(DISMISSED_KEY, 'true'); } catch { /* ignore */ }
     };
 
-    // Don't render until position is known (avoids flash at wrong location)
-    if (!loaded || pos === null) return null;
+    // Hide on full-height chat/onboarding routes or until position & data are ready
+    if (isHiddenRoute || !loaded || pos === null) return null;
 
     const triggerStyle: React.CSSProperties = {
         position: 'fixed',

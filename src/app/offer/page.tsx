@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
     title: 'Try the Brother Plan free for one month | Billionaire Brother',
-    description: 'Bring your next business decision to Derek. One month free, credit card required. Offer ends November 30, 11:59 p.m. PST.',
+    description: 'Bring your next business decision to Derek. Brother Plan promotional trial terms and USD pricing.',
 };
 
 const INCLUDED = [
@@ -105,7 +105,7 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
                 {!user && <Link href="/auth?redirect=%2Foffer" className={styles.headerLink}>Sign in</Link>}
             </header>
 
-            <main className={styles.main}>
+            <main id="main-content" className={styles.main}>
                 {params.canceled && (
                     <div className={styles.banner} role="status">Checkout was cancelled. Nothing was charged.</div>
                 )}
@@ -152,11 +152,11 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
                             <ul className={styles.terms}>
                                 <li><CalendarClock size={16} aria-hidden /> Your free month starts when you sign up and lasts one full month, even if you join on the last day.</li>
                                 <li><MailCheck size={16} aria-hidden /> We email you {REMINDER_DAYS_BEFORE_CHARGE} days before your first charge, with a one-click cancel link.</li>
-                                <li><XCircle size={16} aria-hidden /> Cancel anytime before your first charge and pay nothing. You keep access until the month ends, then move to the free plan.</li>
+                                <li><XCircle size={16} aria-hidden /> Cancel anytime before your first charge and pay nothing. You keep access until the month ends, then move to the free plan. Once your first paid charge occurs, our <Link href="/refunds">14-day refund guarantee</Link> applies to that first paid billing cycle.</li>
                                 <li><Crown size={16} aria-hidden /> No card? You can keep using the free plan. The card is only needed for the trial.</li>
                             </ul>
                             <p className={styles.small}>
-                                Sign-ups close {cutoffLabel} ({BFCM_ENDS_AT.toISOString().slice(0, 16).replace('T', ' ')} UTC).
+                                {offerWindow === 'closed' ? 'Sign-ups closed' : 'Sign-ups close'} {cutoffLabel} ({BFCM_ENDS_AT.toISOString().slice(0, 16).replace('T', ' ')} UTC).
                                 One trial per account.
                             </p>
                         </section>
@@ -171,7 +171,7 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
                         <dl className={styles.lines}>
                             <div className={styles.line}>
                                 <dt>Due today</dt>
-                                <dd className={styles.big}>$0.00</dd>
+                                <dd className={styles.big}>$0.00 USD</dd>
                             </div>
                             <div className={styles.line}>
                                 <dt>First charge</dt>

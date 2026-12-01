@@ -151,8 +151,15 @@
   padding: 0;
 }
 
-.notification:hover .closeBtn {
+.notification:hover .closeBtn,
+.notification:focus-within .closeBtn,
+.closeBtn:focus-visible {
   opacity: 1;
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid var(--gold-400);
+  outline-offset: 2px;
 }
 
 .closeBtn:hover {

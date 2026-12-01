@@ -3,6 +3,7 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
     background:
         radial-gradient(1200px 500px at 50% -200px, rgba(234, 179, 8, 0.08), transparent 70%),
         var(--bg-primary);
@@ -338,10 +339,26 @@
     cursor: not-allowed;
 }
 
-.cta:focus-visible,
-.secondaryCta:focus-visible {
+.cta:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(234, 179, 8, 0.45);
+}
+
+.secondaryCta:focus-visible,
+.brand:focus-visible,
+.headerLink:focus-visible,
+.hint a:focus-visible,
+.linkButton:focus-visible,
+.footer a:focus-visible,
+.consent input:focus-visible {
     outline: 2px solid var(--gold-300);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.consent:focus-within {
+    border-color: rgba(234, 179, 8, 0.55);
 }
 
 .secondaryCta {
@@ -418,8 +435,9 @@
 
 .footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 20px;
+    gap: 14px 20px;
     padding: 24px 16px 32px;
     font-size: 0.82rem;
 }

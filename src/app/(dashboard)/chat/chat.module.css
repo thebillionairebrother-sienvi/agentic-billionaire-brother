@@ -380,6 +380,51 @@
     color: var(--accent-green);
 }
 
+.retryBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-self: flex-start;
+    max-width: 85%;
+    padding: var(--space-3) var(--space-4);
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-md);
+}
+
+.retryBannerText {
+    font-size: var(--text-xs);
+    color: var(--accent-red);
+    line-height: 1.4;
+}
+
+.retryBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--gold-400);
+    color: #000;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity var(--duration-fast);
+}
+
+.retryBtn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.retryBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* ─── Typing indicator ─── */
 .typing {
     display: flex;

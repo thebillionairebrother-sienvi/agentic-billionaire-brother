@@ -35,6 +35,12 @@
   background: var(--bg-tertiary);
 }
 
+.tabBtn:focus-visible {
+  outline: 2px solid var(--gold-400);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.22);
+}
+
 .tabBtnActive {
   background: rgba(254, 240, 138, 0.05);
   border-color: var(--gold-500);

@@ -16,7 +16,7 @@ const PLANS = [
         tier: 'brother' as const,
         name: 'Brother Plan',
         price: 39 as number | null,
-        priceNote: 'first month, then $49/mo',
+        priceNote: 'First month, then $49 USD/mo',
         badge: 'Most Popular',
         badgeStyle: 'gold',
         features: [
@@ -218,7 +218,7 @@ function UpgradePageInner() {
                                                 <div className={styles.planPriceCurrentRow}>
                                                     <span className={styles.currency}>$</span>
                                                     <span className={styles.amount}>{plan.price}</span>
-                                                    <span className={styles.period}>/mo</span>
+                                                    <span className={styles.period}> USD/mo</span>
                                                 </div>
                                                 <p className={styles.cardSubtext} style={{ margin: '4px 0 0', textAlign: 'left' }}>{plan.priceNote}</p>
                                             </>
@@ -269,7 +269,7 @@ function UpgradePageInner() {
                                     handleCheckout(plan.tier);
                                 }}
                                 disabled={checkoutState === 'loading' || currentTier === plan.tier || !plan.available}
-                                aria-label={currentTier === plan.tier ? 'Current Plan' : !plan.available ? `${plan.name}: coming soon` : `${plan.cta}: $${plan.price} ${plan.priceNote}`}
+                                aria-label={currentTier === plan.tier ? 'Current Plan' : !plan.available ? `${plan.name}: coming soon` : `${plan.cta}: $${plan.price} USD ${plan.priceNote.toLowerCase()}`}
                             >
                                 {isLoading ? (
                                     <>

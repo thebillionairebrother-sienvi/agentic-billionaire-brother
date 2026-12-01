@@ -602,17 +602,22 @@ textarea.input {
 
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 0;
+  top: -60px;
+  left: 8px;
   background: var(--gold-500);
   color: #000;
-  padding: 8px;
-  z-index: 100;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 4px;
+  z-index: 200;
   transition: top 0.2s;
 }
 
-.skip-link:focus {
-  top: 0;
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 8px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 @keyframes pulse-emerald {

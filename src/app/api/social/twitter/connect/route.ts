@@ -24,12 +24,12 @@ export async function GET() {
         .single();
 
     if (!account?.client_id || !account?.client_secret) {
-        return NextResponse.redirect(new URL('/social?error=no_credentials', process.env.NEXT_PUBLIC_APP_URL || 'https://www.billionairebrother.com'));
+        return NextResponse.redirect(new URL('/social?error=no_credentials', process.env.NEXT_PUBLIC_APP_URL || 'https://thebillionairebrother.com'));
     }
 
     const clientId = account.client_id;
     const redirectUri = process.env.NEXT_PUBLIC_TWITTER_REDIRECT_URI
-        || `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.billionairebrother.com'}/api/social/twitter/callback`;
+        || `${process.env.NEXT_PUBLIC_APP_URL || 'https://thebillionairebrother.com'}/api/social/twitter/callback`;
 
     // Generate PKCE code_verifier and code_challenge
     const codeVerifier = randomBytes(32).toString('base64url');

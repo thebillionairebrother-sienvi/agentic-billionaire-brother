@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 
 export default function RefundPolicy() {
   return (
-    <PolicyLayout title="Refund & Cancellation Policy" subtitle="Last Updated: June 9, 2026">
+    <PolicyLayout title="Refund & Cancellation Policy" subtitle="Last Updated: December 1, 2026">
       <h2>1. The 14-Day Risk-Free Guarantee</h2>
       <p>
         We are confident in Derek's capability to help you ship. If you subscribe to any of our paid tiers (the <strong>Brother Plan</strong> or <strong>Team Plan</strong>) and find that the strategic guidance does not provide value, you are entitled to a full refund within <strong>14 calendar days</strong> of your initial purchase.
       </p>
       <p>
-        This guarantee applies to your first billing cycle only. Subsequent renewals or upgrades are not eligible for refunds under this policy.
+        This guarantee applies to your first paid billing cycle only. For subscriptions that start with a promotional free trial, you may cancel anytime before the trial ends and pay nothing; once your first paid charge occurs, the 14-day refund window applies to that first paid billing cycle only. Subsequent renewals or upgrades are not eligible for refunds under this policy.
       </p>
 
       <h2>2. How to Request a Refund</h2>

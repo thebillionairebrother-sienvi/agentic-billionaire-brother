@@ -106,7 +106,7 @@ const FAQ_CATEGORIES = [
         faqs: [
             {
                 q: 'What plans are available?',
-                a: 'We offer two plans: **Founder ($79/mo)** — full access to all features with standard prompt limits, and **Brother (invite-only)** — expanded limits, priority generation, and early access to new features. Visit the Upgrade page for current pricing details.',
+                a: 'We offer the **Free ($0)** tier for validating initial ideas, the **Brother Plan ($39 USD first month, then $49 USD/mo)** with full strategy diagnosis, Have Derek Do It, and downloadable deliverables, and the **Team Plan (coming soon)** for multi-seat collaboration. Visit the Upgrade page for current pricing details.',
             },
             {
                 q: 'How do I use a promo code?',
@@ -122,7 +122,7 @@ const FAQ_CATEGORIES = [
             },
             {
                 q: 'Can I get a refund?',
-                a: 'We offer a 7-day satisfaction guarantee on your first month. If the platform isn\'t delivering value, email support within 7 days of your initial charge for a full refund. After 7 days, refunds are handled case-by-case.',
+                a: 'We offer a 14-day risk-free guarantee on your first paid billing cycle. If the platform isn\'t delivering value, submit a refund request within 14 calendar days of your initial paid charge for a full refund. Subsequent renewals and partial months after the 14-day window are non-refundable.',
             },
         ],
     },
@@ -203,7 +203,7 @@ const SUPPORT_MACROS = [
         id: 'refund-request',
         label: 'Request a Refund',
         icon: '💰',
-        text: 'Hi — I\'d like to request a refund. My account email is [YOUR EMAIL] and I signed up on [DATE]. My reason for requesting a refund: [REASON]. I understand the 7-day guarantee policy. Please advise on next steps.',
+        text: 'Hi — I\'d like to request a refund. My account email is [YOUR EMAIL] and I signed up on [DATE]. My reason for requesting a refund: [REASON]. I understand the 14-day guarantee policy. Please advise on next steps.',
     },
     {
         id: 'account-delete',

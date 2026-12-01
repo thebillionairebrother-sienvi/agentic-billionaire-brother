@@ -320,7 +320,122 @@
     letter-spacing: 0.04em;
 }
 
-/* ─── Error ─── */
+/* ─── Error & Recovery ─── */
+.loadingRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.loadingText {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+}
+
+.initRetryCard {
+    margin: auto;
+    max-width: 420px;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+}
+
+.initRetryTitle {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.initRetryText {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    line-height: 1.5;
+}
+
+.recoveryBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    background: rgba(239, 68, 68, 0.08);
+    border-top: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.recoveryText {
+    flex: 1;
+    min-width: 200px;
+    color: var(--accent-red);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+}
+
+.recoveryActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+}
+
+.retryPrimaryBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--gold-500);
+    color: var(--text-inverse);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.retryPrimaryBtn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.retryPrimaryBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.retrySecondaryBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--surface-border);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.retrySecondaryBtn:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    color: var(--text-primary);
+}
+
+.retrySecondaryBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .error {
     padding: var(--space-3) var(--space-5);
     background: var(--accent-red-glow);

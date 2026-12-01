@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Crown, ArrowRight, Target, TrendingUp, Shield, Check, Users, Terminal, ChevronRight, X, Star, Quote } from 'lucide-react';
+import { Crown, ArrowRight, Target, TrendingUp, Shield, Check, Users, Terminal, ChevronRight, X, Star, Quote, Menu } from 'lucide-react';
 import styles from './page.module.css';
 import { useEffect, useState, useRef } from 'react';
 import { offerWindowState } from '@/lib/billing/config';
@@ -303,7 +303,16 @@ function MemeCarousel() {
 export default function LandingPage() {
   // BFCM offer window (client clock, display only — the server enforces the real cutoff).
   const [bfcmOpen, setBfcmOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => { setBfcmOpen(offerWindowState(new Date()) === 'open'); }, []);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
   const heroRef = useRef(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -320,11 +329,11 @@ export default function LandingPage() {
       <SocialProofNotification />
 
       {/* ── Nav ── */}
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Primary">
         <div className={styles.navInner}>
           <Link href="/" className={styles.navBrand}>
             <div className={styles.logoMark}>
-              <Crown size={16} />
+              <Crown size={16} aria-hidden="true" />
             </div>
             <span className={styles.navBrandText}>THE BILLIONAIRE BROTHER</span>
           </Link>
@@ -334,10 +343,30 @@ export default function LandingPage() {
             <Link href="/#pricing" className={styles.navLink}>PRICING</Link>
             <Link href="/#features" className={styles.navLink}>FEATURES</Link>
           </div>
-          <Link href="/auth" className={styles.navCta}>
-            ACCESS TERMINAL →
-          </Link>
+          <div className={styles.navActions}>
+            <Link href="/auth" className={styles.navCta}>
+              ACCESS TERMINAL →
+            </Link>
+            <button
+              type="button"
+              className={styles.mobileMenuBtn}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
+        {mobileMenuOpen && (
+          <div id="mobile-nav-menu" className={styles.mobileNavMenu}>
+            <Link href="/guide" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>PLAYBOOK</Link>
+            <Link href="/testimonials" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>TESTIMONIALS</Link>
+            <Link href="/#pricing" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>PRICING</Link>
+            <Link href="/#features" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>FEATURES</Link>
+          </div>
+        )}
       </nav>
 
       {/* ── Hero ── */}
@@ -722,10 +751,10 @@ export default function LandingPage() {
                       <div className={styles.priceCurrentRow}>
                         <span className={styles.priceCurrency}>$</span>
                         <span className={styles.priceAmount}>{bfcmOpen ? '0' : '39'}</span>
-                        <span className={styles.pricePeriod}>{bfcmOpen ? ' first month' : '/mo'}</span>
+                        <span className={styles.pricePeriod}>{bfcmOpen ? ' USD first month' : ' USD/mo'}</span>
                       </div>
                       <div className={styles.pricingTierPurpose}>
-                        {bfcmOpen ? 'Card required · then $49/mo · offer ends Nov 30' : 'First month, then $49/mo'}
+                        {bfcmOpen ? 'Card required · then $49 USD/mo · offer ends Nov 30' : 'First month, then $49 USD/mo'}
                       </div>
                     </div>
                   </div>
@@ -776,7 +805,7 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
           <div className={styles.pricingGuaranteeSub}>
-            * All paid tiers include our 14-day risk-free guarantee. If Derek does not improve your shipping speed, email us for a full refund. Cancel anytime in one click.
+            * All paid tiers include our 14-day risk-free guarantee on your first billing cycle. All prices in USD. Cancel anytime in one click.
           </div>
         </motion.div>
       </section>
