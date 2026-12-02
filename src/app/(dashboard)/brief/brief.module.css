@@ -285,8 +285,49 @@
     font-size: var(--text-xs);
 }
 
+/* ─── Export Action Bar ─── */
+.exportBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-glass);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+}
+
+.exportLabel {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.exportButtons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
+    .exportBar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .exportButtons {
+        width: 100%;
+    }
+
+    .exportButtons > button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
     .heroBanner {
         height: 200px;
     }
@@ -301,5 +342,98 @@
 
     .heroContent {
         max-width: 100%;
+    }
+}
+
+/* ─── Print / Save PDF Layout ─── */
+@media print {
+    .page {
+        animation: none !important;
+        color: #111827 !important;
+    }
+
+    .heroBanner {
+        height: auto !important;
+        min-height: 150px;
+        border: 1px solid #d1d5db;
+        background: #111827 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .heroOverlay {
+        position: relative !important;
+        background: rgba(17, 24, 39, 0.85) !important;
+    }
+
+    .contractRow {
+        grid-template-columns: repeat(3, 1fr) !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .contractItem {
+        background: #f9fafb !important;
+        border: 1px solid #d1d5db !important;
+        color: #92400e !important;
+        backdrop-filter: none !important;
+    }
+
+    .itemLabel {
+        color: #4b5563 !important;
+    }
+
+    .itemValue {
+        color: #111827 !important;
+    }
+
+    .grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    .detailCard,
+    .riskCard,
+    .phasesCard,
+    .weekPlanCard {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .detailRow {
+        border-bottom-color: #e5e7eb !important;
+    }
+
+    .detailLabel,
+    .kpiList li,
+    .riskList li,
+    .dayTask,
+    .dayTime {
+        color: #374151 !important;
+    }
+
+    .riskList li {
+        background: #fef2f2 !important;
+        border-left-color: #dc2626 !important;
+    }
+
+    .phaseTimeline {
+        border-left-color: #d1d5db !important;
+    }
+
+    .phaseWeeks,
+    .dayLabel {
+        color: #92400e !important;
+    }
+
+    .dayItem {
+        background: #f9fafb !important;
+        border: 1px solid #e5e7eb;
+        break-inside: avoid;
     }
 }

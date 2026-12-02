@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { CreditCard, User, LogOut, TestTube2, Zap, Tag, DollarSign, TrendingUp, Save, RotateCcw, AlertTriangle, X } from 'lucide-react';
+import { CreditCard, User, LogOut, TestTube2, Zap, Tag, DollarSign, TrendingUp, Save, RotateCcw, AlertTriangle, X, Lock } from 'lucide-react';
 
 interface UsageStatus {
     tier: string;
@@ -53,9 +53,44 @@ function SettingsInner() {
     const [revenueSaved, setRevenueSaved] = useState(false);
     const [showResetModal, setShowResetModal] = useState(false);
     const [resettingAccount, setResettingAccount] = useState(false);
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordSaving, setPasswordSaving] = useState(false);
+    const [passwordError, setPasswordError] = useState<string | null>(null);
+    const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
     const supabase = createClient();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const isPasswordResetFlow = searchParams.get('reset') === '1';
+
+    const handlePasswordUpdate = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setPasswordError(null);
+        setPasswordSuccess(null);
+
+        if (newPassword.length < 6) {
+            setPasswordError('Password must be at least 6 characters.');
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordError('Passwords do not match.');
+            return;
+        }
+
+        setPasswordSaving(true);
+        try {
+            const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
+            if (updateErr) throw updateErr;
+            setNewPassword('');
+            setConfirmPassword('');
+            setPasswordSuccess('Password updated successfully.');
+            setToast({ message: 'Password updated successfully!', type: 'success' });
+        } catch (err) {
+            setPasswordError(err instanceof Error ? err.message : 'Failed to update password.');
+        } finally {
+            setPasswordSaving(false);
+        }
+    };
 
     const handleAccountReset = async () => {
         setResettingAccount(true);
@@ -239,6 +274,65 @@ function SettingsInner() {
                     <span className="text-secondary">Email</span>
                     <span>{userProfile?.email}</span>
                 </div>
+            </div>
+
+            {/* Password & Security (also handles password reset recovery links) */}
+            <div
+                id="security"
+                className={`card ${styles.section}`}
+                style={isPasswordResetFlow ? { border: '1px solid var(--gold-500)', scrollMarginTop: 24 } : undefined}
+            >
+                <h3 className="heading-md">
+                    <Lock size={18} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '6px' }} /> Password &amp; Security
+                </h3>
+                {isPasswordResetFlow && (
+                    <p style={{ fontSize: 'var(--text-sm)', color: 'var(--gold-400)', marginBottom: 'var(--space-3)', fontWeight: 500 }}>
+                        Your recovery link was verified. Set a new password below to finish resetting your account.
+                    </p>
+                )}
+                <form onSubmit={handlePasswordUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', maxWidth: 420 }}>
+                    <div>
+                        <label className="label" htmlFor="settings-new-password">New Password</label>
+                        <input
+                            id="settings-new-password"
+                            type="password"
+                            className="input"
+                            placeholder="At least 6 characters"
+                            value={newPassword}
+                            onChange={(e) => { setNewPassword(e.target.value); setPasswordError(null); setPasswordSuccess(null); }}
+                            minLength={6}
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label className="label" htmlFor="settings-confirm-password">Confirm New Password</label>
+                        <input
+                            id="settings-confirm-password"
+                            type="password"
+                            className="input"
+                            placeholder="Re-enter new password"
+                            value={confirmPassword}
+                            onChange={(e) => { setConfirmPassword(e.target.value); setPasswordError(null); setPasswordSuccess(null); }}
+                            minLength={6}
+                            required
+                        />
+                    </div>
+                    {passwordError && (
+                        <p className="field-error" role="alert">{passwordError}</p>
+                    )}
+                    {passwordSuccess && (
+                        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--accent-green)', fontWeight: 600 }}>✓ {passwordSuccess}</p>
+                    )}
+                    <button
+                        id="settings-update-password-btn"
+                        type="submit"
+                        className="btn btn-secondary"
+                        disabled={passwordSaving || !newPassword || !confirmPassword}
+                        style={{ alignSelf: 'flex-start' }}
+                    >
+                        {passwordSaving ? 'Updating...' : 'Update Password'}
+                    </button>
+                </form>
             </div>
 
             {/* Revenue Tracking */}

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import Image from 'next/image';
 import { Target, Clock, TrendingUp, Zap, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ScoreBreakdownPopup } from '@/components/ScoreBreakdownPopup';
+import { BriefExportActions } from './BriefExportActions';
 import styles from './brief.module.css';
 
 function getStrategyImage(archetype: string): string {
@@ -59,11 +60,31 @@ export default async function BriefPage() {
     const channelFocus = (strategy.channel_focus as string[]) || [];
     const kpis = (strategy.kpis as string[]) || [];
     const risks = (strategy.risks as string[]) || [];
-    const phases = (strategy.phases as { name: string; weeks: string; focus: string }[]) || [];
-    const firstWeekPlan = (strategy.first_7_day_plan as { day: string; task: string; time_mins: number }[]) || [];
+    const phases = (strategy.phases as { name: string; weeks: string; focus?: string; goal?: string }[]) || [];
+    const firstWeekPlan = (strategy.first_7_day_plan as { day: string | number; task: string; time_mins: number }[]) || [];
+    const weekNumber = currentCycle?.week_number || 1;
 
     return (
         <div className={styles.page}>
+            <BriefExportActions
+                data={{
+                    archetype: strategy.archetype,
+                    thesis: strategy.thesis,
+                    decisionScore: strategy.decision_score,
+                    confidence: strategy.confidence,
+                    offerShape: strategy.offer_shape,
+                    channelFocus,
+                    lockedKpi: contract.locked_kpi,
+                    weeklyDeliverable: contract.weekly_deliverable,
+                    calendarBlocks: contract.calendar_blocks,
+                    weekNumber,
+                    kpis,
+                    risks,
+                    phases,
+                    firstWeekPlan,
+                }}
+            />
+
             {/* Hero Banner */}
             <div className={styles.heroBanner}>
                 <Image
@@ -177,7 +198,7 @@ export default async function BriefPage() {
                                     <div>
                                         <div className={styles.phaseName}>{phase.name}</div>
                                         <div className={styles.phaseWeeks}>{phase.weeks}</div>
-                                        <div className="text-secondary" style={{ fontSize: 'var(--text-sm)' }}>{phase.focus}</div>
+                                        <div className="text-secondary" style={{ fontSize: 'var(--text-sm)' }}>{phase.focus || phase.goal}</div>
                                     </div>
                                 </div>
                             ))}

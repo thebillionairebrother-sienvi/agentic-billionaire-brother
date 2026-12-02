@@ -124,7 +124,7 @@ function AuthPageInner() {
         setError(null);
         setMessage(null);
         try {
-            const redirectToUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent('/settings')}`;
+            const redirectToUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent('/settings?reset=1')}`;
             const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
                 redirectTo: redirectToUrl,
             });

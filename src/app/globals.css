@@ -625,3 +625,38 @@ textarea.input {
   50% { opacity: 0.6; transform: scale(0.92); filter: drop-shadow(0 0 8px #10b981); }
 }
 
+/* ─── Print / Save PDF Global Rules ─── */
+@media print {
+  [data-print-hide="true"],
+  .skip-link {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    color: #111827 !important;
+  }
+
+  .disclaimer {
+    background: #fffbeb !important;
+    border-color: #fcd34d !important;
+    color: #78350f !important;
+    break-inside: avoid;
+  }
+}
+

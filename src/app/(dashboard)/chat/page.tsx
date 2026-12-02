@@ -99,10 +99,33 @@ export default function ChatPage() {
     const [contracts, setContracts] = useState<ContractOption[]>([]);
     const [selectedContractId, setSelectedContractId] = useState<string | null>(null);
     const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [quota, setQuota] = useState<{ promptsUsed: number; promptCap: number; tier: string; isDegradeMode: boolean; isHardStop: boolean } | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const supabase = createClient();
     const router = useRouter();
+
+    const fetchQuota = useCallback(async () => {
+        try {
+            const res = await fetch('/api/usage/status');
+            if (res.ok) {
+                const data = await res.json();
+                setQuota({
+                    promptsUsed: data.promptsUsed ?? 0,
+                    promptCap: data.promptCap ?? 10,
+                    tier: data.tier ?? 'free',
+                    isDegradeMode: Boolean(data.isDegradeMode),
+                    isHardStop: Boolean(data.isHardStop),
+                });
+            }
+        } catch {
+            // Non-blocking telemetry fetch
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchQuota();
+    }, [fetchQuota]);
 
     const hasPendingUserMessage =
         !loading &&
@@ -364,6 +387,7 @@ export default function ChatPage() {
             setSendError(formatChatCatchError(err));
         } finally {
             setLoading(false);
+            fetchQuota();
         }
     };
 
@@ -521,6 +545,17 @@ export default function ChatPage() {
                     </div>
 
                     <div className={styles.headerRight}>
+                        {/* Daily Prompt Quota Telemetry */}
+                        {quota && (
+                            <div
+                                className={`${styles.quotaBadge} ${quota.isHardStop ? styles.quotaHardStop : quota.isDegradeMode ? styles.quotaWarning : ''}`}
+                                title={`Daily prompt quota (${quota.tier} plan)`}
+                                data-testid="chat-daily-quota"
+                            >
+                                <span>{quota.promptsUsed} / {quota.promptCap} prompts today</span>
+                            </div>
+                        )}
+
                         {/* Strategy Selector */}
                         {contracts.length > 0 && (
                             <div className={styles.strategySelector}>

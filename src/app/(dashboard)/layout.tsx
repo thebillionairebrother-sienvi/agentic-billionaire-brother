@@ -75,12 +75,18 @@ export default async function DashboardLayout({
 
     return (
         <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <PlanStatusBar status={plan.status} />
-            <DegradeBanner />
+            <div data-print-hide="true">
+                <PlanStatusBar status={plan.status} />
+                <DegradeBanner />
+            </div>
             <div className={styles.shell}>
-                <DashboardSidebar user={profile} isAdmin={isAdmin} planLabel={plan.label} />
+                <div data-print-hide="true">
+                    <DashboardSidebar user={profile} isAdmin={isAdmin} planLabel={plan.label} />
+                </div>
                 <main className={styles.main}>
-                    <OnboardingChecklist userId={user.id} />
+                    <div data-print-hide="true">
+                        <OnboardingChecklist userId={user.id} />
+                    </div>
                     <div className={styles.content}>
                         {children}
                     </div>
