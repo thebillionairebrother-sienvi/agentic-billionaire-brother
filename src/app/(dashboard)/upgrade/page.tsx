@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Crown, Check, ArrowLeft, Zap, Users, Shield, Loader2, AlertCircle, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { isTeamCheckoutEnabled, offerWindowState } from '@/lib/billing/config';
+import { isTeamCheckoutEnabled } from '@/lib/billing/config';
 import styles from './upgrade.module.css';
 
 const TEAM_AVAILABLE = isTeamCheckoutEnabled();
@@ -72,7 +72,6 @@ function UpgradePageInner() {
     const [currentTier, setCurrentTier] = useState<string | null>(null);
 
     const wasCanceled = searchParams.get('canceled') === 'true';
-    const bfcmOpen = offerWindowState(new Date()) === 'open';
     const preselectedPlan = searchParams.get('plan');
 
     useEffect(() => {
@@ -156,17 +155,6 @@ function UpgradePageInner() {
                 <div className={styles.cancelBanner}>
                     <AlertCircle size={16} />
                     <span>No worries — you weren&apos;t charged. Ready when you are.</span>
-                </div>
-            )}
-
-            {/* BFCM offer */}
-            {bfcmOpen && currentTier === 'free' && (
-                <div className={styles.cancelBanner}>
-                    <Zap size={16} />
-                    <span>
-                        Black Friday: try the Brother Plan free for one month.{' '}
-                        <Link href="/offer" className={styles.freeNoteLink}>See the offer</Link>
-                    </span>
                 </div>
             )}
 
@@ -262,10 +250,6 @@ function UpgradePageInner() {
                                 style={{ width: '100%' }}
                                 onClick={() => {
                                     if (currentTier === plan.tier || !plan.available) return;
-                                    if (plan.tier === 'brother' && bfcmOpen && currentTier === 'free') {
-                                        router.push('/offer');
-                                        return;
-                                    }
                                     handleCheckout(plan.tier);
                                 }}
                                 disabled={checkoutState === 'loading' || currentTier === plan.tier || !plan.available}
@@ -280,8 +264,6 @@ function UpgradePageInner() {
                                     'Current Plan'
                                 ) : !plan.available ? (
                                     'Coming soon'
-                                ) : plan.tier === 'brother' && bfcmOpen && currentTier === 'free' ? (
-                                    'Try it free for a month'
                                 ) : (
                                     plan.cta
                                 )}

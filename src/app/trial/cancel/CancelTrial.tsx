@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Crown, Loader2, CheckCircle2 } from 'lucide-react';
-import styles from '../../offer/offer.module.css';
+import styles from './cancel-trial.module.css';
 
 function formatAccessDate(unixSeconds?: number | null): string | null {
     if (!unixSeconds) return null;

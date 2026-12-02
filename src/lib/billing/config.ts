@@ -3,9 +3,6 @@
  *
  * Commercial terms (confirmed 2026-11-13):
  *  - Brother plan: $39 USD for the first month, then $49 USD/month.
- *  - BFCM 2026 (Nov 19 – Nov 30 11:59 p.m. PST): one full month free, card
- *    required, then the standard Brother price. The BFCM offer replaces the
- *    $39 first month for people who enrol in the trial.
  *  - Team plan: being re-costed, so checkout is disabled unless
  *    NEXT_PUBLIC_TEAM_CHECKOUT_ENABLED=true.
  *
@@ -33,68 +30,6 @@ export function isTeamCheckoutEnabled(): boolean {
     return process.env.NEXT_PUBLIC_TEAM_CHECKOUT_ENABLED === 'true';
 }
 
-// ─── BFCM 2026 trial offer ────────────────────────────────────────────
-
-export const BFCM_OFFER_ID = 'bfcm2026';
-export const BFCM_TERMS_VERSION = 'bfcm2026-v1';
-export const BFCM_PLAN = 'brother' as const;
-
-/*
- * BFCM first charge: the free month replaces the $39 intro, so the first
- * charge after the trial is the standard $49. Charging $39 after the trial
- * is NOT implemented (it needs the coupon-after-trial behaviour proven on a
- * Stripe test clock first).
- */
-
-/**
- * Enrollment opens (default Nov 19 00:00 PST). Override with
- * NEXT_PUBLIC_BFCM_STARTS_AT (ISO string). It must be NEXT_PUBLIC_ so the
- * homepage/upgrade page (client) and /offer + API (server) agree; it is
- * inlined at build time.
- */
-export function bfcmStartsAt(): Date {
-    return new Date(process.env.NEXT_PUBLIC_BFCM_STARTS_AT || '2026-11-19T08:00:00.000Z');
-}
-
-/**
- * Enrollment closes: Nov 30 2026 11:59 p.m. PST is the last eligible minute.
- * The first rejected instant is 2026-12-01T08:00:00.000Z.
- */
-export const BFCM_ENDS_AT = new Date('2026-12-01T08:00:00.000Z');
-
-export type OfferWindowState = 'upcoming' | 'open' | 'closed';
-
-export function offerWindowState(now: Date, startsAt: Date = bfcmStartsAt()): OfferWindowState {
-    const t = now.getTime();
-    if (t < startsAt.getTime()) return 'upcoming';
-    if (t >= BFCM_ENDS_AT.getTime()) return 'closed';
-    return 'open';
-}
-
-/**
- * One full calendar month from `start`, measured on the fixed-PST wall clock.
- * Example: Nov 30 23:00 PST → Dec 30 23:00 PST. If the target month is
- * shorter, the day is clamped (Jan 31 → Feb 28).
- */
-export function addOneMonthPst(start: Date): Date {
-    const wall = new Date(start.getTime() + PST_OFFSET_MS);
-    const y = wall.getUTCFullYear();
-    const m = wall.getUTCMonth();
-    const d = wall.getUTCDate();
-    const targetMonth = m + 1;
-    const daysInTarget = new Date(Date.UTC(y, targetMonth + 1, 0)).getUTCDate();
-    const shifted = Date.UTC(
-        y,
-        targetMonth,
-        Math.min(d, daysInTarget),
-        wall.getUTCHours(),
-        wall.getUTCMinutes(),
-        wall.getUTCSeconds(),
-        wall.getUTCMilliseconds(),
-    );
-    return new Date(shifted - PST_OFFSET_MS);
-}
-
 /** Format an instant on the fixed-PST clock, e.g. "Dec 30, 2026, 11:00 p.m. PST". */
 export function formatPst(date: Date, opts: { withTime?: boolean } = { withTime: true }): string {
     const wall = new Date(date.getTime() + PST_OFFSET_MS);
@@ -110,15 +45,6 @@ export function formatPst(date: Date, opts: { withTime?: boolean } = { withTime:
 export function formatMoney(cents: number, currency: string = BILLING_CURRENCY): string {
     const amount = (cents / 100).toFixed(2);
     return `$${amount} ${currency.toUpperCase()}`;
-}
-
-/** The renewal-consent sentence the user must explicitly agree to. */
-export function renewalConsentText(firstChargeAt: Date, priceCents: number, currency: string): string {
-    return (
-        `I understand my free month of the Brother Plan ends on ${formatPst(firstChargeAt)}. ` +
-        `Unless I cancel before then, my card will be charged ${formatMoney(priceCents, currency)} ` +
-        `on that date and every month after until I cancel. I can cancel anytime before the first charge and pay nothing.`
-    );
 }
 
 // ─── Reminders & failed payments ──────────────────────────────────────

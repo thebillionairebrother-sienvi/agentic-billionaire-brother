@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { Crown, ArrowRight, Target, TrendingUp, Shield, Check, Users, Terminal, ChevronRight, X, Star, Quote, Menu } from 'lucide-react';
 import styles from './page.module.css';
 import { useEffect, useState, useRef } from 'react';
-import { offerWindowState } from '@/lib/billing/config';
 import { motion, useScroll, useTransform, useMotionValue, useSpring, Variants } from 'framer-motion';
 import SocialProofNotification from '@/components/SocialProofNotification';
 import DecisionSimulator from '@/components/DecisionSimulator';
@@ -301,10 +300,7 @@ function MemeCarousel() {
 }
 
 export default function LandingPage() {
-  // BFCM offer window (client clock, display only — the server enforces the real cutoff).
-  const [bfcmOpen, setBfcmOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  useEffect(() => { setBfcmOpen(offerWindowState(new Date()) === 'open'); }, []);
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -746,15 +742,15 @@ export default function LandingPage() {
                   <div className={styles.pricingPrice}>
                     <div className={styles.priceStack}>
                       <div className={styles.priceOriginalRow}>
-                        <span className={styles.discountBadge}>{bfcmOpen ? '1 MONTH FREE' : 'FIRST MONTH'}</span>
+                        <span className={styles.discountBadge}>FIRST MONTH</span>
                       </div>
                       <div className={styles.priceCurrentRow}>
                         <span className={styles.priceCurrency}>$</span>
-                        <span className={styles.priceAmount}>{bfcmOpen ? '0' : '39'}</span>
-                        <span className={styles.pricePeriod}>{bfcmOpen ? ' USD first month' : ' USD/mo'}</span>
+                        <span className={styles.priceAmount}>39</span>
+                        <span className={styles.pricePeriod}> USD/mo</span>
                       </div>
                       <div className={styles.pricingTierPurpose}>
-                        {bfcmOpen ? 'Card required · then $49 USD/mo · offer ends Nov 30' : 'First month, then $49 USD/mo'}
+                        First month, then $49 USD/mo
                       </div>
                     </div>
                   </div>
@@ -767,8 +763,8 @@ export default function LandingPage() {
                     <li><Check size={13} className={styles.checkIconGold} /> AI deliverable downloads</li>
                     <li className={styles.mutedFeature}><X size={13} className={styles.xIcon} /> Team Seats</li>
                   </ul>
-                  <Link href={bfcmOpen ? '/offer' : '/auth?mode=signup'} className={styles.btnPrimary} id="pricing-brother-cta">
-                    {bfcmOpen ? 'TRY 1 MONTH FREE' : 'DEPLOY BROTHER'}
+                  <Link href="/auth?mode=signup" className={styles.btnPrimary} id="pricing-brother-cta">
+                    DEPLOY BROTHER
                   </Link>
                 </div>
               </TiltWrapper>

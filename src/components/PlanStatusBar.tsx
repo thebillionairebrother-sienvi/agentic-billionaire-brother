@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Crown, Users, User, ShieldCheck, Clock, AlertTriangle, Sparkles } from 'lucide-react';
+import { Crown, Users, User, ShieldCheck, Clock, AlertTriangle } from 'lucide-react';
 import styles from './PlanStatusBar.module.css';
 
 export type PlanStatus =
@@ -7,7 +7,7 @@ export type PlanStatus =
     | { kind: 'trial'; daysLeft: number; endsLabel: string; priceLabel: string; cancelled: boolean }
     | { kind: 'past_due' }
     | { kind: 'plan'; tier: 'brother' | 'team' }
-    | { kind: 'free'; showOffer: boolean };
+    | { kind: 'free' };
 
 /**
  * One slim bar at the top of the dashboard that always answers
@@ -63,18 +63,9 @@ export function PlanStatusBar({ status }: { status: PlanStatus }) {
         case 'free':
             return (
                 <div className={`${styles.bar} ${styles.free}`} role="status">
-                    {status.showOffer ? <Sparkles size={15} aria-hidden /> : <User size={15} aria-hidden />}
-                    {status.showOffer ? (
-                        <>
-                            <span><strong>Black Friday:</strong> try the Brother Plan free for one month.</span>
-                            <Link href="/offer" className={styles.action}>See the offer</Link>
-                        </>
-                    ) : (
-                        <>
-                            <span>You&apos;re on the <strong>Free Plan</strong></span>
-                            <Link href="/upgrade" className={styles.action}>Upgrade</Link>
-                        </>
-                    )}
+                    <User size={15} aria-hidden />
+                    <span>You&apos;re on the <strong>Free Plan</strong></span>
+                    <Link href="/upgrade" className={styles.action}>Upgrade</Link>
                 </div>
             );
     }

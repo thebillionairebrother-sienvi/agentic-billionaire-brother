@@ -7,7 +7,7 @@ env:
   - variable: EMAILER_SUPABASE_URL
     secret: EMAILER_SUPABASE_URL
 
-  # ── Billing (BFCM 2026). Every secret below must exist in Cloud Secret
+  # ── Billing. Every secret below must exist in Cloud Secret
   #    Manager BEFORE this file deploys, or the App Hosting build fails:
   #    firebase apphosting:secrets:set <NAME> --project the-billionaire-brother
   - variable: STRIPE_SECRET_KEY

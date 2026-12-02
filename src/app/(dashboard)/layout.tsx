@@ -5,7 +5,7 @@ import { DegradeBanner } from '@/components/DegradeBanner';
 import { PlanStatusBar, type PlanStatus } from '@/components/PlanStatusBar';
 import { OnboardingChecklist } from '@/components/OnboardingChecklist';
 import { checkIsAdmin } from '@/lib/auth/admin';
-import { formatMoney, formatPst, offerWindowState } from '@/lib/billing/config';
+import { formatMoney, formatPst } from '@/lib/billing/config';
 import styles from './dashboard.module.css';
 
 async function resolvePlanStatus(userId: string, tier: string, isAdmin: boolean): Promise<{ status: PlanStatus; label: string }> {
@@ -47,7 +47,7 @@ async function resolvePlanStatus(userId: string, tier: string, isAdmin: boolean)
         return { status: { kind: 'plan', tier }, label: tier === 'team' ? 'Team Plan' : 'Brother Plan' };
     }
     return {
-        status: { kind: 'free', showOffer: offerWindowState(new Date()) === 'open' },
+        status: { kind: 'free' },
         label: 'Free Plan',
     };
 }
