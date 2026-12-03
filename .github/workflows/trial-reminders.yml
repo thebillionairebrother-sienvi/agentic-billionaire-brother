@@ -30,8 +30,19 @@ jobs:
             echo "CRON_SECRET secret or APP_URL variable is not set; skipping."
             exit 0
           fi
-          status=$(curl -sS -o response.json -w '%{http_code}' \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "$APP_URL/api/cron/trial-reminders")
+          status="000"
+          for attempt in 1 2 3; do
+            status=$(curl -sS --max-time 45 -o response.json -w '%{http_code}' \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "$APP_URL/api/cron/trial-reminders" || echo "000")
+            echo "Attempt $attempt HTTP status: $status"
+            if [ "$status" != "502" ] && [ "$status" != "503" ] && [ "$status" != "504" ] && [ "$status" != "000" ]; then
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Transient HTTP $status from App Hosting; retrying in 20s..."
+              sleep 20
+            fi
+          done
           cat response.json; echo
           test "$status" = "200"
